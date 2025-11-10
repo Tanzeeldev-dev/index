@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reviews — Mixed Google + Facebook (35 pages)</title>
+
+<!-- Fonts / icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --accent:#9b0000;
+  --accent-strong:#b30000;
+  --muted:#777;
+  --card-bg:#fff;
+  --pill-green:#2e7d32;
+}
+body{
+  margin:0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: #fff;
+  color: #222;
+}
+
+/* container */
+.page-wrap{
+  max-width:1100px;
+  margin:32px auto;
+  padding:0 18px 60px;
+}
+
+/* FILTER bar (left aligned) */
+.filter-area{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+.filter-toggle {
+  background: var(--accent);
+  color: #fff;
+  padding:10px 16px;
+  border-radius:6px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  user-select:none;
+}
+.filter-toggle:hover{ background: var(--accent-strong); }
+
+.filter-dropdown {
+  position: relative;
+}
+.filter-panel {
+  position: absolute;
+  left:0;
+  top:100%;
+  width:320px;
+  background:#fff;
+  border-radius:6px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.12);
+  padding:14px;
+  margin-top:10px;
+  z-index:50;
+  display:none;
+}
+.filter-panel.show { display:block; }
+
+.filter-panel label {
+  display:block;
+  font-weight:600;
+  margin-bottom:8px;
+  font-size:14px;
+  color:#222;
+}
+.filter-panel select {
+  width:100%;
+  padding:9px 10px;
+  border:1px solid #e0e0e0;
+  border-radius:6px;
+  margin-bottom:12px;
+  font-size:14px;
+}
+.filter-panel .small {
+  font-size:13px;
+  color:#666;
+}
+
+/* reviews list */
+.reviews-section {
+  margin-top:18px;
+  background: transparent;
+}
+.reviews-card {
+  background: #fff;
+  border-radius:6px;
+  padding:18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+  border: 1px solid #e7e7e7;
+}
+.reviews-list { margin-top:14px; }
+
+.review {
+  padding:24px;
+  border-bottom:1px solid #eee;
+  position:relative;
+  min-height:82px;
+}
+.review:last-child { border-bottom: none; }
+
+.platform-logo {
+  position:absolute;
+  right:22px;
+  top:22px;
+  width:84px;
+  height:auto;
+  opacity:0.98;
+}
+
+.stars {
+  color: #fbbf24;
+  font-size:18px;
+  display:inline-block;
+  vertical-align:middle;
+  margin-right:8px;
+}
+.rating-label {
+  font-weight:600;
+  font-size:14px;
+  color:#222;
+}
+
+.recommends-pill {
+  display:inline-block;
+  background:var(--pill-green);
+  color:#fff;
+  padding:6px 10px;
+  border-radius:6px;
+  font-size:13px;
+  font-weight:600;
+  margin-right:10px;
+}
+
+.review-meta {
+  margin-top:8px;
+  font-weight:700;
+  font-size:15px;
+  color:#111;
+}
+.review-meta .date { font-weight:500; color:var(--muted); margin-left:8px; font-size:14px; }
+
+.review-body {
+  margin-top:12px;
+  color:#333;
+  font-size:15px;
+  line-height:1.6;
+  max-width:75%;
+}
+
+.owner-response {
+  margin-top:12px;
+  background:#fafafa;
+  border-left:4px solid #ddd;
+  padding:10px 12px;
+  border-radius:4px;
+  color:#444;
+  font-size:14px;
+  max-width:78%;
+}
+
+/* pagination (centered) */
+.pagination {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin-top:22px;
+  flex-wrap:wrap;
+}
+.pagination .arrow {
+  background:#fff;
+  border-radius:50%;
+  width:36px;
+  height:36px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  border:none;
+  cursor:pointer;
+  font-size:16px;
+}
+.pagination .page-btn {
+  background:transparent;
+  border:none;
+  color:var(--accent);
+  font-weight:600;
+  padding:6px 10px;
+  min-width:36px;
+  cursor:pointer;
+}
+.pagination .page-btn.active {
+  background:var(--accent);
+  color:#fff;
+  border-radius:6px;
+  box-shadow:0 4px 10px rgba(155,0,0,0.15);
+}
+.pagination .dots {
+  color:#444;
+  padding:0 6px;
+  font-weight:700;
+}
+
+/* responsive */
+@media (max-width:760px){
+  .platform-logo { width:58px; right:14px; top:18px; }
+  .review-body { max-width:100%; }
+  .filter-panel { width:92vw; left:0; right:0; margin-left:auto; margin-right:auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="filter-area">
+    <div class="filter-toggle" id="filterToggle">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:translateY(1px)">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+      View Filters
+      <svg id="filterCaret" width="12" height="12" viewBox="0 0 24 24" fill="none" style="margin-left:6px">
+        <path d="M6 9l6 6 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="filter-dropdown">
+      <div class="filter-panel" id="filterPanel">
+        <div style="margin-bottom:8px;">
+          <label for="filterBy">Filter by:</label>
+          <select id="filterBy">
+            <option value="All">All</option>
+            <option value="Google">Google</option>
+            <option value="Facebook">Facebook</option>
+          </select>
+        </div>
+        <div>
+          <label for="sortBy">Sort by:</label>
+          <select id="sortBy">
+            <option value="relevant">Most Relevant</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="ratingHigh">Rating High → Low</option>
+            <option value="ratingLow">Rating Low → High</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reviews-section">
+    <div class="reviews-card">
+      <div class="reviews-list" id="reviewsContainer"></div>
+    </div>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+/* ===== CONFIG ===== */
+const TOTAL_PAGES = 35;
+const PER_PAGE_MIN = 4;
+const PER_PAGE_MAX = 7;
+const FB_LOGO = "https://storage.googleapis.com/msgsndr/XDz3keE5J3D4o0rWIHzP/media/6912353d190e319b469a884c.png";
+const GOOGLE_LOGO = "https://s3.amazonaws.com/http-assets/scal-icons-widget/google.png";
+
+function randomInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function randomChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+const sampleFbTexts = [
+  "I can't say all the wonderful things that need to be said. My back feels amazing and overall I just feel generally better.",
+  "Best Chiropractic care in town. They are always accommodating and go out of their way to make sure you feel better.",
+  "Super friendly staff and they really care. Quick results and great follow up.",
+  "The clinic team is amazing! Very professional and caring. My pain is gone thanks to the treatment.",
+  "Friendly staff, clean office and very helpful. Highly recommend!"
+];
+const sampleGTexts = [
+  "Very gentle handed, immediate relief from pain and able to move without discomfort.",
+  "Dr. Hoose and his staff are always so pleasant and cheerful when I'm there.",
+  "Excellent care. Knowledgeable and professional.",
+  "I rarely wait and the care is excellent. They resolved shoulder pain quickly.",
+  "Great place. The staff made me feel welcome and informed through the process."
+];
+
+function randomDateBetween(startYear=2009, endYear=2025){
+  const start=new Date(startYear,0,1).getTime();
+  const end=new Date(endYear,11,31).getTime();
+  const t = randomInt(start,end);
+  const d = new Date(t);
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
+/* ===== generate pages with controlled distribution ===== */
+const pages = [];
+for(let p=0;p<TOTAL_PAGES;p++){
+  const count = randomInt(PER_PAGE_MIN, PER_PAGE_MAX);
+  const page = [];
+  for(let i=0;i<count;i++){
+    let isFb;
+    if(p === 0) isFb = false;             // first page all Google
+    else if(p < 10) isFb = Math.random() < 0.3; // pages 2-10 mostly Google
+    else isFb = Math.random() > 0.5;      // rest mixed
+
+    page.push({
+      platform: isFb ? "Facebook" : "Google",
+      logo: isFb ? FB_LOGO : GOOGLE_LOGO,
+      name: isFb ? randomChoice(["Denise J.","Jennifer J.","Lesa M.","Judy J.","Sarah P."]) :
+                   randomChoice(["Natasha M.","Clay G.","Dick R.","Emily R.","James L."]),
+      dateRaw: new Date(randomInt(2009,2025), randomInt(0,11), randomInt(1,28)).getTime(),
+      dateText: randomDateBetween(2009,2025),
+      text: isFb ? randomChoice(sampleFbTexts) : randomChoice(sampleGTexts),
+      response: isFb ? "Thank you for your kind words! We appreciate your recommendation." : "Thank you — we appreciate your review!",
+      rating: isFb ? null : 5
+    });
+  }
+  pages.push(page);
+}
+
+/* current state */
+let currentPage = 1;
+let currentFilter = "Google";
+let currentSort = "relevant";
+
+/* ===== rendering ===== */
+const reviewsContainer = document.getElementById("reviewsContainer");
+const paginationEl = document.getElementById("pagination");
+
+function getFilteredSortedPage(pageIndex){
+  let arr = pages[pageIndex].slice();
+  if(currentFilter !== "All") arr = arr.filter(r => r.platform === currentFilter);
+  if(currentSort === "newest") arr.sort((a,b)=> b.dateRaw - a.dateRaw);
+  else if(currentSort === "oldest") arr.sort((a,b)=> a.dateRaw - b.dateRaw);
+  else if(currentSort === "ratingHigh") arr.sort((a,b)=> (b.rating||0) - (a.rating||0));
+  else if(currentSort === "ratingLow") arr.sort((a,b)=> (a.rating||0) - (b.rating||0));
+  return arr;
+}
+
+function renderReviews(){
+  reviewsContainer.innerHTML = "";
+  const pageIndex = currentPage-1;
+  const list = getFilteredSortedPage(pageIndex);
+  if(list.length === 0){
+    reviewsContainer.innerHTML = `<div style="padding:30px;color:#555">No reviews on this page matching the selected filter.</div>`;
+    return;
+  }
+
+  list.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "review";
+    const ratingHtml = r.platform === "Facebook"
+      ? `<span class="recommends-pill">Yes</span> Recommends`
+      : `<span class="stars">★★★★★</span><span class="rating-label">5 out of 5 stars</span>`;
+
+    div.innerHTML = `
+      <div style="display:flex; align-items:flex-start; gap:12px;">
+        <div style="flex:1">
+          <div>${ratingHtml}</div>
+          <div class="review-meta">${r.name} - <span class="date">${r.dateText}</span></div>
+          <div class="review-body">${r.text}</div>
+          <div class="owner-response"><strong>Response from the owner - ${r.dateText}</strong><br>${r.response}</div>
+        </div>
+      </div>
+      <img class="platform-logo" src="${r.logo}" alt="${r.platform} logo">
+    `;
+    reviewsContainer.appendChild(div);
+  });
+}
+
+function renderPagination(){
+  paginationEl.innerHTML = "";
+  const prev = document.createElement("button");
+  prev.className = "arrow";
+  prev.innerHTML = "←";
+  prev.disabled = currentPage === 1;
+  prev.onclick = ()=> { if(currentPage>1){ currentPage--; update(); } };
+  paginationEl.appendChild(prev);
+
+  const visible = 7;
+  let start = Math.max(1, currentPage - 3);
+  let end = Math.min(TOTAL_PAGES, start + visible - 1);
+  if (end - start < visible - 1) start = Math.max(1, end - visible + 1);
+
+  if(start > 1){
+    paginationEl.appendChild(pageBtn(1));
+    if(start > 2) {
+      const dots = document.createElement("span"); dots.className="dots"; dots.textContent="..."; paginationEl.appendChild(dots);
+    }
+  }
+
+  for(let i=start;i<=end;i++){
+    paginationEl.appendChild(pageBtn(i));
+  }
+
+  if(end < TOTAL_PAGES){
+    if(end < TOTAL_PAGES - 1){
+      const dots = document.createElement("span"); dots.className="dots"; dots.textContent="..."; paginationEl.appendChild(dots);
+    }
+    paginationEl.appendChild(pageBtn(TOTAL_PAGES));
+  }
+
+  const next = document.createElement("button");
+  next.className = "arrow";
+  next.innerHTML = "→";
+  next.disabled = currentPage === TOTAL_PAGES;
+  next.onclick = ()=> { if(currentPage < TOTAL_PAGES){ currentPage++; update(); } };
+  paginationEl.appendChild(next);
+}
+
+function pageBtn(i){
+  const btn = document.createElement("button");
+  btn.className = "page-btn";
+  btn.textContent = i;
+  if(i === currentPage) btn.classList.add("active");
+  btn.onclick = ()=> { if(currentPage!==i){ currentPage = i; update(); } };
+  return btn;
+}
+
+function update(){
+  renderReviews();
+  renderPagination();
+}
+
+/* ===== dropdown interactions ===== */
+const filterToggle = document.getElementById("filterToggle");
+const filterPanel = document.getElementById("filterPanel");
+const filterBy = document.getElementById("filterBy");
+const sortBy = document.getElementById("sortBy");
+
+filterToggle.addEventListener("click", ()=> filterPanel.classList.toggle("show"));
+document.addEventListener("click", (e)=>{
+  if(!filterToggle.contains(e.target) && !filterPanel.contains(e.target)){
+    filterPanel.classList.remove("show");
+  }
+});
+filterBy.addEventListener("change", ()=>{
+  currentFilter = filterBy.value;
+  currentPage = 1;
+  update();
+});
+sortBy.addEventListener("change", ()=>{
+  currentSort = sortBy.value;
+  currentPage = 1;
+  update();
+});
+
+/* ===== initialize ===== */
+filterBy.value = currentFilter;
+update();
+</script>
+</body>
+</html>
